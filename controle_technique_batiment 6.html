@@ -1,0 +1,2701 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contrôle Technique Bâtiment</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap');
+
+  :root {
+    --bg: #0a0f0c;
+    --surface: #101a13;
+    --surface2: #162018;
+    --border: #1e3424;
+    --accent: #3ecf70;
+    --accent2: #5de88a;
+    --text: #e4f0e8;
+    --muted: #6b9278;
+    --danger: #ff5a5a;
+    --success: #3ecf70;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* === HEADER === */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo-mark {
+    width: 40px; height: 40px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-mark svg { width: 22px; height: 22px; }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+
+  header span {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: 2px;
+  }
+
+  /* === MAIN LAYOUT === */
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 0;
+    max-width: 1300px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 36px 24px;
+    gap: 28px;
+  }
+
+  /* === FORM PANEL === */
+  .form-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .section-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-grid.cols-1 { grid-template-columns: 1fr; }
+  .span-2 { grid-column: span 2; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+    outline: none;
+  }
+
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a8499' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+
+  .field select option { background: var(--surface2); }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.5;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(62,207,112,0.12);
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder { color: var(--muted); opacity: 0.6; }
+
+  /* === SIGNATURE PADS === */
+  .sig-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .sig-field label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .sig-wrap {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface2);
+    overflow: hidden;
+  }
+
+  .sig-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 120px;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .sig-clear {
+    position: absolute;
+    top: 6px; right: 6px;
+    background: rgba(255,90,90,0.15);
+    border: none;
+    color: var(--danger);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .sig-clear:hover { background: rgba(255,90,90,0.3); }
+
+  .sig-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    opacity: 0.7;
+  }
+
+  /* === SIDE PANEL === */
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: sticky;
+    top: 96px;
+    align-self: flex-start;
+  }
+
+  /* === PREVIEW CARD === */
+  .preview-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    overflow: hidden;
+  }
+
+  .preview-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .preview-doc {
+    background: white;
+    border-radius: 8px;
+    aspect-ratio: 210/297;
+    padding: 20px 16px;
+    overflow: hidden;
+    font-size: 7px;
+    color: #111;
+    font-family: 'DM Sans', sans-serif;
+    position: relative;
+  }
+
+  .preview-doc .doc-header {
+    text-align: center;
+    font-weight: 800;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: #1a1a2e;
+    border-bottom: 2px solid #3ecf70;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+
+  .preview-doc .doc-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 5px;
+    align-items: flex-start;
+  }
+
+  .preview-doc .doc-label {
+    font-weight: 700;
+    color: #444;
+    min-width: 55px;
+    font-size: 6.5px;
+  }
+
+  .preview-doc .doc-val {
+    color: #111;
+    font-size: 7px;
+    flex: 1;
+    border-bottom: 1px solid #ddd;
+    min-height: 10px;
+    word-break: break-word;
+  }
+
+  .preview-doc .doc-desc-box {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 5px;
+    min-height: 40px;
+    font-size: 6.5px;
+    color: #333;
+    word-break: break-word;
+    line-height: 1.4;
+  }
+
+  .preview-doc .doc-sigs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .preview-doc .doc-sig-box {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    height: 32px;
+    display: flex;
+    align-items: flex-end;
+    padding: 2px 4px;
+    font-size: 5.5px;
+    color: #999;
+  }
+
+  /* === MAIL PANEL === */
+  .mail-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+
+  .mail-card .section-title { margin-bottom: 16px; }
+
+  /* === ACTIONS === */
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 20px;
+    border-radius: var(--radius);
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    letter-spacing: 0.01em;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #111;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent2);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(62,207,112,0.3);
+  }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+    font-size: 13px;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--muted);
+    color: var(--text);
+  }
+
+  /* === TOAST === */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 9999;
+  }
+
+  .toast {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: slideIn 0.3s ease;
+    max-width: 320px;
+  }
+
+  .toast.success { border-color: var(--success); }
+  .toast.error { border-color: var(--danger); }
+  .toast .toast-icon { font-size: 18px; }
+
+  @keyframes slideIn {
+    from { transform: translateX(40px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  /* === BADGE === */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: rgba(62,207,112,0.12);
+    color: var(--accent);
+    margin-left: auto;
+  }
+
+  /* === PROGRESS === */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  /* === DIVIDER === */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0;
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+    .side-panel { position: static; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-grid .span-2 { grid-column: span 1; }
+    .sig-grid { grid-template-columns: 1fr; }
+  }
+
+  /* === DISABLED === */
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  /* === IMAGE GALERIE DATA === */
+  .data-img-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .data-img-item {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    width: 110px;
+    aspect-ratio: 1;
+    background: var(--surface2);
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    flex-shrink: 0;
+  }
+
+  .data-img-item:hover {
+    border-color: var(--accent);
+  }
+
+  .data-img-item.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(62,207,112,0.25);
+  }
+
+  .data-img-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .data-img-item .data-img-check {
+    position: absolute;
+    top: 5px; right: 5px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .data-img-item.selected .data-img-check {
+    opacity: 1;
+  }
+
+  .data-img-item .data-img-check svg {
+    width: 11px; height: 11px;
+  }
+
+  .data-img-item .data-img-label {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(0,0,0,0.65);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 3px 5px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .data-img-item .data-img-badge {
+    position: absolute;
+    top: 5px; left: 5px;
+    background: rgba(13,15,20,0.75);
+    color: var(--accent);
+    font-size: 8px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  /* === IMAGE UPLOAD === */
+  /* Boutons d'action photo */
+  .photo-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .photo-btn-wrap { display: flex; }
+  .photo-action-btn {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 16px 10px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    text-align: center;
+  }
+  .photo-action-btn:hover {
+    border-color: var(--accent);
+    background: rgba(62,207,112,0.07);
+  }
+  .photo-action-btn.camera-btn {
+    border-color: rgba(62,207,112,0.4);
+  }
+  .photo-btn-icon {
+    width: 44px; height: 44px;
+    background: rgba(62,207,112,0.12);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+  }
+  .photo-btn-label {
+    font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.2;
+  }
+  .photo-btn-hint {
+    font-size: 10px; color: var(--muted); line-height: 1.3;
+  }
+
+  /* Modal caméra */
+  .camera-preview-wrap {
+    position: relative;
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+    aspect-ratio: 4/3;
+    width: 100%;
+  }
+  #camera-video {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .camera-overlay-text {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    background: rgba(0,0,0,0.4);
+    pointer-events: none;
+  }
+  .camera-switch-btn {
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(0,0,0,0.55);
+    border: none; color: white;
+    width: 38px; height: 38px;
+    border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+    backdrop-filter: blur(4px);
+  }
+  .camera-switch-btn:hover { background: rgba(62,207,112,0.6); }
+
+  /* Shutter animation */
+  @keyframes shutter {
+    0%   { opacity: 1; }
+    50%  { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  .shutter-flash {
+    position: absolute; inset: 0;
+    background: white;
+    animation: shutter 0.25s ease;
+    pointer-events: none;
+  }
+
+  .img-upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    background: var(--surface2);
+    padding: 28px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+  }
+
+  .img-upload-zone:hover,
+  .img-upload-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(62,207,112,0.05);
+  }
+
+  .img-upload-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .img-upload-icon {
+    width: 44px; height: 44px;
+    margin: 0 auto 10px;
+    background: rgba(62,207,112,0.12);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .img-upload-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .img-upload-hint {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .img-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .img-thumb {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    aspect-ratio: 1;
+    background: var(--surface2);
+  }
+
+  .img-thumb img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .img-thumb-remove {
+    position: absolute;
+    top: 4px; right: 4px;
+    background: rgba(255,90,90,0.85);
+    border: none;
+    color: white;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    line-height: 1;
+    transition: background 0.15s;
+  }
+
+  .img-thumb-remove:hover { background: var(--danger); }
+
+  .img-thumb-name {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    font-size: 9px;
+    padding: 3px 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Preview images in PDF miniature */
+  .preview-img-strip {
+    display: flex;
+    gap: 3px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .preview-img-strip img {
+    width: 24px; height: 24px;
+    object-fit: cover;
+    border-radius: 2px;
+    border: 1px solid #ddd;
+  }
+
+  /* === BOUTON DATA EDIT === */
+  .btn-data-edit {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    background: rgba(62,207,112,0.12);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    color: var(--accent);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-data-edit:hover { background: rgba(62,207,112,0.22); }
+
+  /* === MODAL === */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.72); z-index: 1000;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; width: 100%; max-width: 860px;
+    max-height: 88vh; display: flex; flex-direction: column;
+    overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+  }
+  .modal-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 20px 24px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .modal-header h2 {
+    font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800;
+    color: var(--accent); flex: 1;
+  }
+  .modal-close {
+    background: none; border: none; color: var(--muted);
+    font-size: 22px; cursor: pointer; line-height: 1;
+    padding: 4px 8px; border-radius: 6px; transition: all 0.15s;
+  }
+  .modal-close:hover { color: var(--text); background: var(--surface2); }
+  .modal-tabs {
+    display: flex; border-bottom: 1px solid var(--border);
+    flex-shrink: 0; background: var(--surface);
+  }
+  .modal-tab {
+    padding: 12px 20px; font-size: 13px; font-weight: 600;
+    color: var(--muted); cursor: pointer; border: none;
+    background: none; border-bottom: 2px solid transparent;
+    transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+  }
+  .modal-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .modal-tab:hover:not(.active) { color: var(--text); }
+  .modal-body { flex: 1; overflow-y: auto; padding: 24px; }
+  .modal-footer {
+    display: flex; gap: 10px; justify-content: flex-end;
+    padding: 16px 24px; border-top: 1px solid var(--border); flex-shrink: 0;
+  }
+  .data-section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 10px; margin-top: 4px;
+  }
+  .data-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .data-item {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; transition: border-color 0.15s;
+  }
+  .data-item:hover { border-color: var(--accent); }
+  .data-item-drag { color: var(--muted); cursor: grab; font-size: 16px; flex-shrink: 0; }
+  .data-item input {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px;
+  }
+  .data-item-del {
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 16px; padding: 2px 4px;
+    border-radius: 4px; transition: all 0.15s; flex-shrink: 0;
+  }
+  .data-item-del:hover { color: var(--danger); background: rgba(255,90,90,0.1); }
+  .btn-add-item {
+    display: flex; align-items: center; gap: 6px; width: 100%;
+    padding: 9px 14px; background: rgba(62,207,112,0.07);
+    border: 1px dashed var(--accent); border-radius: 8px;
+    color: var(--accent); font-family: 'DM Sans', sans-serif;
+    font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  }
+  .btn-add-item:hover { background: rgba(62,207,112,0.15); }
+  .cat-block {
+    border: 1px solid var(--border); border-radius: 10px;
+    margin-bottom: 10px; overflow: hidden;
+  }
+  .cat-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 11px 14px; background: var(--surface2); transition: background 0.15s;
+  }
+  .cat-header:hover { background: rgba(62,207,112,0.07); }
+  .cat-name-input {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 600;
+  }
+  .cat-toggle {
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 11px; padding: 2px 6px; border-radius: 4px;
+    transition: all 0.15s;
+  }
+  .cat-toggle:hover { color: var(--accent); }
+  .cat-del {
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 15px; padding: 2px 4px;
+    border-radius: 4px; transition: color 0.15s; flex-shrink: 0;
+  }
+  .cat-del:hover { color: var(--danger); }
+  .cat-body { display: none; padding: 12px; border-top: 1px solid var(--border); }
+  .cat-body.open { display: block; }
+
+  /* === MAIL STEPS === */
+  .mail-steps { display: flex; flex-direction: column; gap: 0; }
+
+  /* === MAIL === */
+  .mail-info-box {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 10px 12px; background: rgba(62,207,112,0.07);
+    border: 1px solid rgba(62,207,112,0.25); border-radius: 8px;
+    font-size: 11px; color: var(--muted); line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .mail-info-box svg { flex-shrink:0; margin-top:1px; color: var(--accent); }
+
+  .g-img-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+  }
+  .g-img-card {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    transition: border-color 0.15s;
+  }
+  .g-img-card:hover { border-color: var(--accent); }
+  .g-img-card img {
+    width: 100%; aspect-ratio: 4/3;
+    object-fit: cover; display: block;
+  }
+  .g-img-card-footer {
+    padding: 6px 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .g-img-card-footer input {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--text); font-size: 11px;
+    font-family: 'DM Sans', sans-serif;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 2px;
+  }
+  .g-img-card-footer input:focus { border-bottom-color: var(--accent); }
+  .g-img-card-del {
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 14px; flex-shrink: 0;
+    padding: 2px; border-radius: 4px; transition: color 0.15s;
+  }
+  .g-img-card-del:hover { color: var(--danger); }
+  .g-img-card-cell {
+    position: absolute; top: 4px; left: 4px;
+    background: rgba(0,0,0,0.6); color: var(--accent);
+    font-size: 9px; font-weight: 700; padding: 2px 5px;
+    border-radius: 4px; letter-spacing: 0.04em;
+  }
+</style>
+<!-- CTB_SAVED_DATA -->
+</head>
+<body>
+
+<!-- MODAL CAMERA -->
+<div class="modal-overlay" id="camera-modal">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+      <h2>Prendre une photo</h2>
+      <button class="modal-close" onclick="closeCamera()">✕</button>
+    </div>
+    <div class="modal-body" style="padding:16px;">
+      <!-- Aperçu caméra -->
+      <div class="camera-preview-wrap" id="camera-preview-wrap">
+        <video id="camera-video" autoplay playsinline muted></video>
+        <div class="camera-overlay-text" id="camera-status">Démarrage de la caméra…</div>
+        <!-- Switch caméra -->
+        <button class="camera-switch-btn" id="camera-switch-btn" onclick="switchCamera()" title="Retourner la caméra">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/>
+            <path d="M20.49 9A9 9 0 005.64 5.64L1 10M23 14l-4.64 4.36A9 9 0 013.51 15"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Canvas caché pour capture -->
+      <canvas id="camera-canvas" style="display:none"></canvas>
+
+      <!-- Aperçu capture -->
+      <div id="camera-captured-wrap" style="display:none;">
+        <img id="camera-captured-img" style="width:100%;border-radius:8px;border:2px solid var(--accent);">
+        <div style="font-size:12px;color:var(--muted);margin-top:6px;text-align:center;">Aperçu — photo capturée</div>
+      </div>
+    </div>
+    <div class="modal-footer" style="gap:10px;">
+      <button class="btn btn-ghost" style="width:auto;padding:10px 18px;" id="camera-retake-btn" onclick="retakePhoto()" style="display:none">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.12"/></svg>
+        Reprendre
+      </button>
+      <button class="btn btn-secondary" style="width:auto;padding:10px 18px;" id="camera-capture-btn" onclick="capturePhoto()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
+        </svg>
+        Capturer
+      </button>
+      <button class="btn btn-primary" style="width:auto;padding:10px 24px;display:none;" id="camera-save-btn" onclick="saveCapturedPhoto()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Utiliser cette photo
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DATA EDITOR -->
+<div class="modal-overlay" id="data-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      <h2>Modifier les données DATA</h2>
+      <button class="modal-close" onclick="closeDataEditor()">✕</button>
+    </div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchTab('magasins', this)">🏪 Magasins</button>
+      <button class="modal-tab" onclick="switchTab('categories', this)">📂 Catégories</button>
+      <button class="modal-tab" onclick="switchTab('souscategories', this)">📋 Sous-catégories</button>
+      <button class="modal-tab" onclick="switchTab('colonneG', this)">🖼️ Colonne G</button>
+    </div>
+    <div class="modal-body">
+      <!-- TAB MAGASINS -->
+      <div id="tab-magasins">
+        <div class="data-section-label">Liste des magasins</div>
+        <div class="data-list" id="list-magasins"></div>
+        <button class="btn-add-item" onclick="addMagasin()">＋ Ajouter un magasin</button>
+      </div>
+      <!-- TAB CATEGORIES -->
+      <div id="tab-categories" style="display:none">
+        <div class="data-section-label">Catégories d'intervention</div>
+        <div id="list-categories"></div>
+        <button class="btn-add-item" onclick="addCategorie()">＋ Ajouter une catégorie</button>
+      </div>
+      <!-- TAB SOUS-CATEGORIES -->
+      <div id="tab-souscategories" style="display:none">
+        <div class="data-section-label">Sous-catégories par catégorie</div>
+        <div id="list-souscategories"></div>
+      </div>
+      <!-- TAB COLONNE G -->
+      <div id="tab-colonneG" style="display:none">
+        <div class="data-section-label">Images de référence — Colonne G (Pièces en images)</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.5;">
+          Ces images correspondent à la colonne G de l'onglet DATA. Elles apparaissent comme images de référence sélectionnables dans la section Pièces jointes du formulaire.
+        </p>
+        <div class="g-img-grid" id="list-colonneG"></div>
+        <div style="margin-top:12px;">
+          <input type="file" id="g-img-input" accept="image/*" multiple style="display:none" onchange="addColonneGImages(event)">
+          <button class="btn-add-item" onclick="document.getElementById('g-img-input').click()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Ajouter des images (G9, G10…)
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" style="width:auto;padding:10px 20px;" onclick="closeDataEditor()">Annuler</button>
+      <button class="btn btn-primary" style="width:auto;padding:10px 24px;" onclick="saveDataEditor()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v14a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Enregistrer et télécharger
+      </button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="logo-mark">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#0a2e15" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+      <polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+  </div>
+  <div>
+    <h1>CONTRÔLE TECHNIQUE BÂTIMENT <span>— Rapport de visite</span></h1>
+  </div>
+  <div style="margin-left:auto; display:flex; gap:10px; align-items:center;">
+    <button class="btn-data-edit" onclick="openDataEditor()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Modifier DATA
+    </button>
+    <div class="badge">
+      <svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="currentColor"/></svg>
+      Formulaire actif
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- FORM PANEL -->
+  <div class="form-panel">
+
+    <!-- Section 1: Informations générales -->
+    <div class="section-card">
+      <div class="section-title">01 — Informations générales</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Magasin</label>
+          <select id="magasin" onchange="updatePreview()">
+            <option value="">— Sélectionner —</option>
+            <option>FR0101 ROSNY</option>
+            <option>FR0102 Belle EPINE</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="date" oninput="updatePreview()">
+        </div>
+        <div class="field">
+          <label>Agent visiteur</label>
+          <input type="text" id="agent" placeholder="Nom et prénom" oninput="updatePreview()">
+        </div>
+        <div class="field">
+          <label>Heure d'arrivée</label>
+          <input type="time" id="heure_arrivee" oninput="updatePreview()">
+        </div>
+        <div class="field">
+          <label>Technicien / Entreprise</label>
+          <input type="text" id="technicien" placeholder="Nom / Société" oninput="updatePreview()">
+        </div>
+        <div class="field">
+          <label>Heure de départ</label>
+          <input type="time" id="heure_depart" oninput="updatePreview()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Intervention -->
+    <div class="section-card">
+      <div class="section-title">02 — Intervention</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Catégorie</label>
+          <select id="categorie" onchange="updateSousCategorie(); updatePreview()">
+            <option value="">— Sélectionner —</option>
+            <option>Construction Work</option>
+            <option>Shopfitting</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Sous-catégorie</label>
+          <select id="sous_categorie" onchange="updatePreview()">
+            <option value="">— Sélectionner une catégorie d'abord —</option>
+          </select>
+        </div>
+        <div class="field span-2">
+          <label>Description Panne / Intervention</label>
+          <textarea id="description" placeholder="Décrire en détail la panne ou l'intervention effectuée..." rows="5" oninput="updatePreview()"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Pièces jointes (Images) -->
+    <div class="section-card">
+      <div class="section-title">03 — Pièces jointes <span style="font-weight:400;color:var(--muted);font-family:'DM Sans',sans-serif;letter-spacing:0;text-transform:none;font-size:12px;">(colonne G — DATA)</span></div>
+
+      <!-- Galerie DATA G8 -->
+      <div style="margin-bottom:14px;">
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;">
+          Images de référence (DATA · colonne G)
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;opacity:0.8;">
+          Cliquez sur une image pour la sélectionner / désélectionner — elle sera incluse dans le PDF
+        </div>
+        <div class="data-img-gallery" id="data-img-gallery"></div>
+      </div>
+
+      <div style="height:1px;background:var(--border);margin:4px 0 16px;"></div>
+
+      <!-- Upload zone -->
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">
+        Ajouter des photos terrain
+      </div>
+
+      <!-- Deux boutons d'action -->
+      <div class="photo-actions">
+        <!-- Bouton galerie / fichier -->
+        <div class="photo-btn-wrap">
+          <input type="file" id="img-input" accept="image/*" multiple onchange="handleImageInput(event)" style="display:none">
+          <button class="photo-action-btn" onclick="document.getElementById('img-input').click()">
+            <div class="photo-btn-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+            </div>
+            <span class="photo-btn-label">Galerie / Fichier</span>
+            <span class="photo-btn-hint">Sélectionner depuis l'appareil</span>
+          </button>
+        </div>
+
+        <!-- Bouton caméra -->
+        <div class="photo-btn-wrap">
+          <button class="photo-action-btn camera-btn" onclick="openCamera()">
+            <div class="photo-btn-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+            </div>
+            <span class="photo-btn-label">Prendre une photo</span>
+            <span class="photo-btn-hint">Utiliser la caméra</span>
+          </button>
+        </div>
+
+        <!-- Fallback input caméra pour mobile (capture direct) -->
+        <div class="photo-btn-wrap">
+          <input type="file" id="img-camera-input" accept="image/*" capture="environment" onchange="handleImageInput(event)" style="display:none">
+          <button class="photo-action-btn" onclick="document.getElementById('img-camera-input').click()">
+            <div class="photo-btn-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+                <line x1="5" y1="3" x2="5" y2="3"/>
+              </svg>
+            </div>
+            <span class="photo-btn-label">Photo rapide</span>
+            <span class="photo-btn-hint">Ouverture directe caméra</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="img-grid" id="img-grid"></div>
+    </div>
+
+    <!-- Section 4: Signatures -->
+    <div class="section-card">
+      <div class="section-title">04 — Signatures</div>
+      <div class="sig-grid">
+        <div class="sig-field">
+          <label>Signature Visiteur</label>
+          <div class="sig-wrap">
+            <canvas id="sig-visiteur"></canvas>
+            <button class="sig-clear" onclick="clearSig('sig-visiteur')">Effacer</button>
+          </div>
+          <div class="sig-hint">Signez dans le cadre ci-dessus</div>
+        </div>
+        <div class="sig-field">
+          <label>Signature Entreprise</label>
+          <div class="sig-wrap">
+            <canvas id="sig-entreprise"></canvas>
+            <button class="sig-clear" onclick="clearSig('sig-entreprise')">Effacer</button>
+          </div>
+          <div class="sig-hint">Signez dans le cadre ci-dessus</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SIDE PANEL -->
+  <div class="side-panel">
+
+    <!-- Prévisualisation -->
+    <div class="preview-card">
+      <div class="preview-title">Aperçu PDF</div>
+      <div class="preview-doc" id="preview-doc">
+        <div class="doc-header">CONTRÔLE TECHNIQUE BÂTIMENT</div>
+        <div class="doc-row">
+          <span class="doc-label">Magasin</span>
+          <span class="doc-val" id="p-magasin"></span>
+        </div>
+        <div class="doc-row">
+          <span class="doc-label">Date</span>
+          <span class="doc-val" id="p-date"></span>
+        </div>
+        <div class="doc-row">
+          <span class="doc-label">Agent</span>
+          <span class="doc-val" id="p-agent"></span>
+        </div>
+        <div class="doc-row">
+          <span class="doc-label">Arrivée</span>
+          <span class="doc-val" id="p-arrivee"></span>
+        </div>
+        <div class="doc-row">
+          <span class="doc-label">Départ</span>
+          <span class="doc-val" id="p-depart"></span>
+        </div>
+        <div class="doc-row">
+          <span class="doc-label">Technicien</span>
+          <span class="doc-val" id="p-tech"></span>
+        </div>
+        <div class="doc-row" style="margin-top:5px">
+          <span class="doc-label">Catégorie</span>
+          <span class="doc-val" id="p-cat"></span>
+        </div>
+        <div class="doc-row">
+          <span class="doc-label">Sous-cat.</span>
+          <span class="doc-val" id="p-souscat"></span>
+        </div>
+        <div style="margin-top:6px; font-size:6px; font-weight:700; color:#444; margin-bottom:3px; text-transform:uppercase; letter-spacing:0.05em;">Description</div>
+        <div class="doc-desc-box" id="p-desc"></div>
+        <div style="margin-top:6px; font-size:6px; font-weight:700; color:#444; margin-bottom:3px; text-transform:uppercase; letter-spacing:0.05em;">Pièces jointes</div>
+        <div class="preview-img-strip" id="p-imgs"></div>
+        <div style="margin-top:8px; font-size:6px; font-weight:700; color:#444; margin-bottom:4px; text-transform:uppercase; letter-spacing:0.05em;">Signatures</div>
+        <div class="doc-sigs">
+          <div class="doc-sig-box" id="p-sig1"><span>Signature visiteur</span></div>
+          <div class="doc-sig-box" id="p-sig2"><span>Signature entreprise</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progression -->
+    <div class="section-card" style="padding:16px 24px;">
+      <div class="section-title" style="margin-bottom:12px;">Complétion</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-label" id="progress-label">0 / 7 champs remplis</div>
+    </div>
+
+    <!-- Envoi mail -->
+    <div class="mail-card">
+      <div class="section-title">Envoi par e-mail</div>
+
+      <div class="field" style="margin-bottom:12px;">
+        <label>Adresse e-mail destinataire</label>
+        <input type="email" id="mail-to" placeholder="destinataire@email.com">
+      </div>
+      <div class="field" style="margin-bottom:16px;">
+        <label>Objet</label>
+        <input type="text" id="mail-subject" placeholder="Rapport Contrôle Technique Bâtiment">
+      </div>
+
+      <!-- Instructions -->
+      <div class="mail-info-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Le PDF sera téléchargé sur votre appareil. Joignez-le ensuite au mail qui s'ouvrira automatiquement.</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" onclick="doSendMail()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Envoyer par e-mail
+        </button>
+        <button class="btn btn-secondary" onclick="generateAndDownloadPDF()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Télécharger le PDF
+        </button>
+        <button class="btn btn-ghost" onclick="resetForm()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.12"/></svg>
+          Réinitialiser
+        </button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ========== DATA ==========
+const DATA = {
+  magasins: ['FR0101 ROSNY', 'FR0102 Belle EPINE'],
+  categories: {
+    'Construction Work': [
+      'Facade',
+      'Walls window frames & glass (murs - portes - fenetres - armatures internes)',
+      'Ceiling (faux plafond)',
+      'Floor',
+      'Electricity',
+      'Painting',
+      'Hvac',
+      'Plumbing',
+      'Fire Protection',
+      'Container, waste, scaffolding & parking',
+      'Lift/Escalator (Elevator persons and goods, PMR)'
+    ],
+    'Shopfitting': [
+      'Fixtures and furniture',
+      'Lighting',
+      'Facade signs and portal',
+      'Cleaning and polish',
+      'RIA - extinguisher - signalitic',
+      'Center Fire alarm system',
+      'Intrusion Alarm',
+      'Camera system',
+      'Sound system',
+      "Entrance Door Mat (Tapis d'entrée)",
+      'Podium intervention',
+      'Checkout (case)',
+      'Wall racking - Gondolas - Slat Wall',
+      'Product safety (antenne antivol)',
+      'Customer guidance',
+      'Shopping baskets, trolleys and carts (caddies - paniers etc...)',
+      'Signage including Design'
+    ]
+  }
+};
+
+// ========== IMAGES DATA (G8+) ==========
+// Image extraite directement de xl/media/image1.png — cellule G8 onglet DATA
+// (mécanisme Excel IMAGE() / richData LocalImage, vm="1")
+const DATA_IMAGES = [
+  {
+    id: 'g8',
+    cell: 'G8',
+    label: 'Pièce · G8',
+    dataUrl: 'data:image/png;base64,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'
+  }
+];
+
+// Images DATA sélectionnées (id des items cochés)
+let selectedDataImages = new Set();
+// Photos terrain uploadées
+let uploadedImages = [];
+
+function renderDataImageGallery() {
+  const gallery = document.getElementById('data-img-gallery');
+  if (!gallery) return;
+  gallery.innerHTML = '';
+
+  if (DATA_IMAGES.length === 0) {
+    gallery.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px 0;">Aucune image trouvée dans la colonne G</div>';
+    return;
+  }
+
+  DATA_IMAGES.forEach(item => {
+    const isSelected = selectedDataImages.has(item.id);
+    const div = document.createElement('div');
+    div.className = 'data-img-item' + (isSelected ? ' selected' : '');
+    div.title = 'Cliquer pour ' + (isSelected ? 'désélectionner' : 'sélectionner');
+    div.innerHTML = `
+      <img src="${item.dataUrl}" alt="${item.label}">
+      <div class="data-img-badge">${item.cell}</div>
+      <div class="data-img-check">
+        <svg viewBox="0 0 12 12" fill="none" stroke="#0a2e15" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="2 6 5 9 10 3"/>
+        </svg>
+      </div>
+      <div class="data-img-label">${item.label}</div>
+    `;
+    div.onclick = () => toggleDataImage(item.id);
+    gallery.appendChild(div);
+  });
+}
+
+function toggleDataImage(id) {
+  if (selectedDataImages.has(id)) {
+    selectedDataImages.delete(id);
+    showToast('success', '☐ Image DATA désélectionnée');
+  } else {
+    selectedDataImages.add(id);
+    showToast('success', '☑ Image DATA sélectionnée — incluse dans le PDF');
+  }
+  renderDataImageGallery();
+  updatePreview();
+}
+
+// Retourne toutes les images à inclure dans le PDF (DATA sélectionnées + uploadées)
+function getAllImages() {
+  const dataSelected = DATA_IMAGES
+    .filter(d => selectedDataImages.has(d.id))
+    .map(d => ({ name: 'Référence ' + d.cell, dataUrl: d.dataUrl }));
+  return [...dataSelected, ...uploadedImages];
+}
+
+
+
+// ========== IMAGE UPLOAD HANDLERS ==========
+function handleDragOver(e) {
+  e.preventDefault();
+  document.getElementById('img-drop-zone').classList.add('drag-over');
+}
+
+function handleDragLeave(e) {
+  document.getElementById('img-drop-zone').classList.remove('drag-over');
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('img-drop-zone').classList.remove('drag-over');
+  processFiles(e.dataTransfer.files);
+}
+
+function handleImageInput(e) {
+  processFiles(e.target.files);
+  // Reset input so same file can be re-added
+  e.target.value = '';
+}
+
+function processFiles(files) {
+  const allowed = ['image/png','image/jpeg','image/jpg','image/webp','image/gif'];
+  Array.from(files).forEach(file => {
+    if (!allowed.includes(file.type)) {
+      showToast('error', `❌ Format non supporté : ${file.name}`);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      uploadedImages.push({ name: file.name, dataUrl: ev.target.result });
+      renderImgGrid();
+      updatePreview();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderImgGrid() {
+  const grid = document.getElementById('img-grid');
+  grid.innerHTML = '';
+  uploadedImages.forEach((img, i) => {
+    const thumb = document.createElement('div');
+    thumb.className = 'img-thumb';
+    thumb.innerHTML = `
+      <img src="${img.dataUrl}" alt="${img.name}">
+      <button class="img-thumb-remove" onclick="removeImage(${i})" title="Supprimer">✕</button>
+      <div class="img-thumb-name">${img.name}</div>
+    `;
+    grid.appendChild(thumb);
+  });
+}
+
+function removeImage(idx) {
+  uploadedImages.splice(idx, 1);
+  renderImgGrid();
+  updatePreview();
+}
+
+
+window.addEventListener('DOMContentLoaded', () => {
+  // Charger données sauvegardées (injection dans le HTML lors de l'export)
+  _loadSavedData();
+
+  // Set today's date
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('date').value = today;
+
+  // Init galerie DATA images
+  renderDataImageGallery();
+
+  // Fermer modal sur click overlay
+  document.getElementById('data-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeDataEditor();
+  });
+
+  // Init signature pads
+  initSigPad('sig-visiteur');
+  initSigPad('sig-entreprise');
+
+  // Set default mail subject
+  document.getElementById('mail-subject').value = 'Rapport Contrôle Technique Bâtiment';
+
+  updatePreview();
+});
+
+// ========== SOUS-CATEGORIE ==========
+function updateSousCategorie() {
+  const cat = document.getElementById('categorie').value;
+  const scSel = document.getElementById('sous_categorie');
+  scSel.innerHTML = '<option value="">— Sélectionner —</option>';
+  if (cat && DATA.categories[cat]) {
+    DATA.categories[cat].forEach(sc => {
+      const opt = document.createElement('option');
+      opt.value = sc;
+      opt.textContent = sc;
+      scSel.appendChild(opt);
+    });
+    scSel.disabled = false;
+  } else {
+    scSel.disabled = true;
+  }
+  updatePreview();
+}
+
+// ========== SIGNATURE PADS ==========
+function initSigPad(id) {
+  const canvas = document.getElementById(id);
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = canvas.offsetWidth * 2;
+  canvas.height = 120 * 2;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2, 2);
+  ctx.strokeStyle = '#3ecf70';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  let drawing = false;
+  let lastX, lastY;
+
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / (r.width * 2);
+    const scaleY = canvas.height / (r.height * 2);
+    const src = e.touches ? e.touches[0] : e;
+    return {
+      x: (src.clientX - r.left) * scaleX,
+      y: (src.clientY - r.top) * scaleY
+    };
+  }
+
+  function start(e) {
+    e.preventDefault();
+    drawing = true;
+    const pos = getPos(e);
+    lastX = pos.x; lastY = pos.y;
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, 1, 0, Math.PI * 2);
+    ctx.fillStyle = '#3ecf70';
+    ctx.fill();
+  }
+
+  function draw(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    const pos = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+    lastX = pos.x; lastY = pos.y;
+    updatePreview();
+  }
+
+  function stop() { drawing = false; }
+
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', stop);
+  canvas.addEventListener('mouseleave', stop);
+  canvas.addEventListener('touchstart', start, { passive: false });
+  canvas.addEventListener('touchmove', draw, { passive: false });
+  canvas.addEventListener('touchend', stop);
+}
+
+function clearSig(id) {
+  const canvas = document.getElementById(id);
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  updatePreview();
+}
+
+function isSigEmpty(id) {
+  const canvas = document.getElementById(id);
+  const ctx = canvas.getContext('2d');
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  return !data.some(v => v !== 0);
+}
+
+// ========== PREVIEW ==========
+function updatePreview() {
+  const v = getValues();
+  document.getElementById('p-magasin').textContent = v.magasin;
+  document.getElementById('p-date').textContent = formatDate(v.date);
+  document.getElementById('p-agent').textContent = v.agent;
+  document.getElementById('p-arrivee').textContent = v.heure_arrivee;
+  document.getElementById('p-depart').textContent = v.heure_depart;
+  document.getElementById('p-tech').textContent = v.technicien;
+  document.getElementById('p-cat').textContent = v.categorie;
+  document.getElementById('p-souscat').textContent = v.sous_categorie;
+  document.getElementById('p-desc').textContent = v.description;
+
+  // Images preview in miniature
+  const pImgs = document.getElementById('p-imgs');
+  pImgs.innerHTML = '';
+  getAllImages().slice(0, 8).forEach(img => {
+    const el = document.createElement('img');
+    el.src = img.dataUrl;
+    el.title = img.name;
+    pImgs.appendChild(el);
+  });
+  const total = getAllImages().length;
+  if (total > 8) {
+    const more = document.createElement('span');
+    more.style.cssText = 'font-size:9px;color:#888;align-self:center;';
+    more.textContent = '+' + (total - 8);
+    pImgs.appendChild(more);
+  }
+
+  // Sigs preview
+  const p1 = document.getElementById('p-sig1');
+  const p2 = document.getElementById('p-sig2');
+  if (!isSigEmpty('sig-visiteur')) {
+    const img = document.createElement('img');
+    img.src = document.getElementById('sig-visiteur').toDataURL();
+    img.style.cssText = 'width:100%;height:100%;object-fit:contain;';
+    p1.innerHTML = '';
+    p1.appendChild(img);
+  } else {
+    p1.innerHTML = '<span>Signature visiteur</span>';
+  }
+  if (!isSigEmpty('sig-entreprise')) {
+    const img = document.createElement('img');
+    img.src = document.getElementById('sig-entreprise').toDataURL();
+    img.style.cssText = 'width:100%;height:100%;object-fit:contain;';
+    p2.innerHTML = '';
+    p2.appendChild(img);
+  } else {
+    p2.innerHTML = '<span>Signature entreprise</span>';
+  }
+
+  updateProgress(v);
+}
+
+function updateProgress(v) {
+  const fields = [v.magasin, v.date, v.agent, v.heure_arrivee, v.technicien, v.categorie, v.description];
+  const filled = fields.filter(f => f && f.trim() !== '').length;
+  const pct = Math.round((filled / fields.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${filled} / ${fields.length} champs remplis`;
+}
+
+// ========== HELPERS ==========
+function getValues() {
+  return {
+    magasin: document.getElementById('magasin').value,
+    date: document.getElementById('date').value,
+    agent: document.getElementById('agent').value,
+    heure_arrivee: document.getElementById('heure_arrivee').value,
+    heure_depart: document.getElementById('heure_depart').value,
+    technicien: document.getElementById('technicien').value,
+    categorie: document.getElementById('categorie').value,
+    sous_categorie: document.getElementById('sous_categorie').value,
+    description: document.getElementById('description').value
+  };
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  const [y, m, d] = dateStr.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+// ========== PDF GENERATION ==========
+function generatePDF() {
+  var jsPDFClass = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
+  var doc = new jsPDFClass({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  var v = getValues();
+  var W = 210, H = 297, mg = 15;
+
+  function safe(s) {
+    if (s === null || s === undefined || s === '') return '';
+    var map = {
+      '\u00e0':'a','\u00e1':'a','\u00e2':'a','\u00e3':'a','\u00e4':'a','\u00e5':'a',
+      '\u00e6':'ae','\u00e7':'c',
+      '\u00e8':'e','\u00e9':'e','\u00ea':'e','\u00eb':'e',
+      '\u00ec':'i','\u00ed':'i','\u00ee':'i','\u00ef':'i',
+      '\u00f0':'d','\u00f1':'n',
+      '\u00f2':'o','\u00f3':'o','\u00f4':'o','\u00f5':'o','\u00f6':'o','\u00f8':'o',
+      '\u00f9':'u','\u00fa':'u','\u00fb':'u','\u00fc':'u',
+      '\u00fd':'y','\u00ff':'y',
+      '\u00c0':'A','\u00c1':'A','\u00c2':'A','\u00c3':'A','\u00c4':'A','\u00c5':'A',
+      '\u00c6':'AE','\u00c7':'C',
+      '\u00c8':'E','\u00c9':'E','\u00ca':'E','\u00cb':'E',
+      '\u00cc':'I','\u00cd':'I','\u00ce':'I','\u00cf':'I',
+      '\u00d1':'N',
+      '\u00d2':'O','\u00d3':'O','\u00d4':'O','\u00d5':'O','\u00d6':'O','\u00d8':'O',
+      '\u00d9':'U','\u00da':'U','\u00db':'U','\u00dc':'U',
+      '\u00dd':'Y',
+      '\u2014':'-','\u2013':'-','\u2019':"'",'\u2018':"'",
+      '\u00ab':'"','\u00bb':'"','\u201c':'"','\u201d':'"',
+      '\u00b0':'deg','\u00b2':'2','\u00b3':'3',
+      '\u00e6':'ae','\u0153':'oe','\u00df':'ss'
+    };
+    return String(s).replace(/[\u0080-\uFFFF]/g, function(c) {
+      return map[c] !== undefined ? map[c] : '';
+    });
+  }
+
+  var y = 47;
+
+  function sHeader(title) {
+    doc.setFillColor(214, 240, 224);
+    doc.rect(mg, y, W - 2*mg, 7, 'F');
+    doc.setFillColor(34, 160, 82);
+    doc.rect(mg, y, 3, 7, 'F');
+    doc.setTextColor(34, 160, 82);
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'bold');
+    doc.text(safe(title), mg + 5, y + 4.8);
+    y += 10;
+  }
+
+  function fieldPair(l1, val1, l2, val2) {
+    var hw = (W - 2*mg - 3) / 2;
+    doc.setDrawColor(190, 215, 200);
+    doc.setLineWidth(0.2);
+    doc.rect(mg, y, hw, 11, 'S');
+    doc.rect(mg + hw + 3, y, hw, 11, 'S');
+    doc.setTextColor(100, 160, 120);
+    doc.setFontSize(6);
+    doc.setFont('helvetica', 'bold');
+    doc.text(safe(l1), mg + 2, y + 3.5);
+    doc.text(safe(l2), mg + hw + 5, y + 3.5);
+    doc.setTextColor(30, 50, 35);
+    doc.setFontSize(8.5);
+    doc.setFont('helvetica', 'normal');
+    doc.text(safe(val1) || '-', mg + 2, y + 8.5);
+    doc.text(safe(val2) || '-', mg + hw + 5, y + 8.5);
+    y += 13;
+  }
+
+  function drawFooter() {
+    doc.setFillColor(214, 240, 224);
+    doc.rect(0, H - 10, W, 10, 'F');
+    doc.setDrawColor(34, 160, 82);
+    doc.setLineWidth(0.3);
+    doc.line(0, H - 10, W, H - 10);
+    doc.setTextColor(100, 120, 105);
+    doc.setFontSize(6);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Controle Technique Batiment', mg, H - 4);
+    doc.text(new Date().toLocaleDateString('fr-FR'), W - mg, H - 4, { align: 'right' });
+  }
+
+  // HEADER
+  doc.setFillColor(34, 160, 82);
+  doc.rect(0, 0, W, 35, 'F');
+  doc.setFillColor(255, 255, 255);
+  doc.rect(mg, 8, 22, 18, 'F');
+  doc.setTextColor(34, 160, 82);
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'bold');
+  doc.text('CTB', mg + 11, 19, { align: 'center' });
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(13);
+  doc.setFont('helvetica', 'bold');
+  doc.text('CONTROLE TECHNIQUE BATIMENT', mg + 27, 17);
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Rapport de visite et intervention', mg + 27, 24);
+  doc.setFont('helvetica', 'bold');
+  doc.text(safe(formatDate(v.date)), W - mg, 17, { align: 'right' });
+  doc.setDrawColor(34, 160, 82);
+  doc.setLineWidth(0.4);
+  doc.line(mg, 39, W - mg, 39);
+
+  // SECTION 1
+  sHeader('01 - Informations generales');
+  fieldPair('Magasin', v.magasin, 'Date', formatDate(v.date));
+  fieldPair('Agent visiteur', v.agent, 'Heure arrivee', v.heure_arrivee);
+  fieldPair('Technicien', v.technicien, 'Heure depart', v.heure_depart);
+  y += 3;
+
+  // SECTION 2
+  sHeader('02 - Intervention');
+  fieldPair('Categorie', v.categorie, 'Sous-categorie', v.sous_categorie);
+  y += 2;
+
+  // Description
+  var dh = 45;
+  doc.setDrawColor(190, 215, 200);
+  doc.setLineWidth(0.2);
+  doc.rect(mg, y, W - 2*mg, dh, 'S');
+  doc.setFillColor(214, 240, 224);
+  doc.rect(mg, y, W - 2*mg, 7, 'F');
+  doc.setFillColor(34, 160, 82);
+  doc.rect(mg, y, 3, 7, 'F');
+  doc.setTextColor(34, 160, 82);
+  doc.setFontSize(6.5);
+  doc.setFont('helvetica', 'bold');
+  doc.text('DESCRIPTION PANNE / INTERVENTION', mg + 5, y + 4.8);
+  doc.setTextColor(30, 50, 35);
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'normal');
+  var dtext = safe(v.description) || '-';
+  var dLines = doc.splitTextToSize(dtext, W - 2*mg - 6);
+  var maxLines = Math.floor((dh - 10) / 5);
+  for (var li = 0; li < Math.min(dLines.length, maxLines); li++) {
+    doc.text(dLines[li], mg + 3, y + 12 + li * 5);
+  }
+  y += dh + 7;
+
+  // SECTION 3 : Signatures
+  sHeader('03 - Signatures');
+  var sw = (W - 2*mg - 3) / 2;
+  var sh = 30;
+  doc.setDrawColor(190, 215, 200);
+  doc.setLineWidth(0.2);
+  doc.rect(mg, y, sw, sh, 'S');
+  doc.setTextColor(100, 160, 120);
+  doc.setFontSize(6);
+  doc.setFont('helvetica', 'bold');
+  doc.text('SIGNATURE VISITEUR', mg + 2, y + 4);
+  if (!isSigEmpty('sig-visiteur')) {
+    try {
+      var s1 = document.getElementById('sig-visiteur').toDataURL('image/png');
+      doc.addImage(s1, 'PNG', mg + 1, y + 5, sw - 2, sh - 8);
+    } catch(e) {}
+  }
+  doc.rect(mg + sw + 3, y, sw, sh, 'S');
+  doc.text('SIGNATURE ENTREPRISE', mg + sw + 5, y + 4);
+  if (!isSigEmpty('sig-entreprise')) {
+    try {
+      var s2 = document.getElementById('sig-entreprise').toDataURL('image/png');
+      doc.addImage(s2, 'PNG', mg + sw + 4, y + 5, sw - 2, sh - 8);
+    } catch(e) {}
+  }
+  y += sh + 7;
+
+  // SECTION 4 : Images
+  var allImgs = getAllImages();
+  if (allImgs.length > 0) {
+    sHeader('04 - Pieces jointes');
+    var cols = 3, gap = 3;
+    var cw = (W - 2*mg - (cols - 1)*gap) / cols;
+    var ch = cw * 0.72;
+    var col = 0, ry = y;
+    for (var i = 0; i < allImgs.length; i++) {
+      if (ry + ch + 8 > H - 18) {
+        drawFooter();
+        doc.addPage();
+        y = 15; ry = 15; col = 0;
+        sHeader('04 - Pieces jointes (suite)');
+        ry = y;
+      }
+      var xi = mg + col * (cw + gap);
+      doc.setDrawColor(190, 215, 200);
+      doc.setLineWidth(0.2);
+      doc.rect(xi, ry, cw, ch, 'S');
+      try {
+        var fmt = allImgs[i].dataUrl.indexOf('data:image/png') === 0 ? 'PNG' : 'JPEG';
+        doc.addImage(allImgs[i].dataUrl, fmt, xi + 0.5, ry + 0.5, cw - 1, ch - 5);
+      } catch(e) {}
+      doc.setTextColor(100, 110, 105);
+      doc.setFontSize(5);
+      doc.setFont('helvetica', 'normal');
+      var nm = allImgs[i].name.length > 28 ? allImgs[i].name.slice(0, 25) + '...' : allImgs[i].name;
+      doc.text(nm, xi + cw / 2, ry + ch - 1, { align: 'center' });
+      col++;
+      if (col >= cols) { col = 0; ry += ch + gap + 2; }
+    }
+  }
+
+  drawFooter();
+  return doc;
+}
+
+// ========== MAIL ==========
+function getPdfFilename() {
+  var v = getValues();
+  return ('CTB_' + (v.magasin || 'rapport') + '_' + (v.date || 'date') + '.pdf').replace(/\s+/g, '_');
+}
+
+function generateAndDownloadPDF() {
+  try {
+    generatePDF().save(getPdfFilename());
+    showToast('success', 'PDF telecharge !');
+  } catch(e) {
+    showToast('error', 'Erreur PDF : ' + (e && e.message ? e.message : String(e)));
+  }
+}
+
+function doSendMail() {
+  var to      = ((document.getElementById('mail-to')      || {}).value || '').trim();
+  var subject = ((document.getElementById('mail-subject') || {}).value || '').trim();
+  var v       = getValues();
+
+  if (!to) { showToast('error', 'Saisissez une adresse e-mail destinataire'); return; }
+  subject = subject || 'Rapport Controle Technique Batiment';
+
+  var filename = getPdfFilename();
+
+  // Générer + télécharger le PDF
+  try { generatePDF().save(filename); }
+  catch(e) { showToast('error', 'Erreur PDF : ' + (e && e.message ? e.message : String(e))); return; }
+
+  // Corps du mail
+  var body = [
+    'Bonjour,', '',
+    'Veuillez trouver ci-joint le rapport de controle technique batiment.', '',
+    'Magasin        : ' + (v.magasin        || '-'),
+    'Date           : ' + (formatDate(v.date) || '-'),
+    'Agent          : ' + (v.agent          || '-'),
+    'Categorie      : ' + (v.categorie      || '-'),
+    'Sous-categorie : ' + (v.sous_categorie || '-'), '',
+    'Fichier PDF : ' + filename, '',
+    'Cordialement'
+  ].join('\n');
+
+  // Essai Web Share (pièce jointe native sur mobile)
+  try {
+    var blob = generatePDF().output('blob');
+    var file = new File([blob], filename, { type: 'application/pdf' });
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ title: subject, text: body, files: [file] })
+        .then(function() { showToast('success', 'Partage effectue avec PDF joint !'); })
+        .catch(function(err) {
+          if (err.name !== 'AbortError') { fallbackMailto(to, subject, body, filename); }
+        });
+      return;
+    }
+  } catch(e) {}
+
+  // Fallback : ouvrir le client mail
+  fallbackMailto(to, subject, body, filename);
+}
+
+function fallbackMailto(to, subject, body, filename) {
+  var link = 'mailto:' + encodeURIComponent(to)
+    + '?subject=' + encodeURIComponent(subject)
+    + '&body='    + encodeURIComponent(body);
+  var a = document.createElement('a');
+  a.href = link; a.style.display = 'none';
+  document.body.appendChild(a); a.click();
+  setTimeout(function() { if (a.parentNode) a.parentNode.removeChild(a); }, 300);
+  showToast('success', 'PDF telecharge — joignez "' + filename + '" au mail ouvert');
+}
+
+
+// ========== RESET ==========
+function resetForm() {
+  if (!confirm('Réinitialiser tous les champs du formulaire ?')) return;
+  document.getElementById('magasin').value = '';
+  document.getElementById('date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('agent').value = '';
+  document.getElementById('heure_arrivee').value = '';
+  document.getElementById('heure_depart').value = '';
+  document.getElementById('technicien').value = '';
+  document.getElementById('categorie').value = '';
+  document.getElementById('sous_categorie').innerHTML = '<option value="">— Sélectionner une catégorie d\'abord —</option>';
+  document.getElementById('description').value = '';
+  clearSig('sig-visiteur');
+  clearSig('sig-entreprise');
+  uploadedImages = [];
+  selectedDataImages = new Set();
+  renderDataImageGallery();
+  renderImgGrid();
+  updatePreview();
+  showToast('success', '🔄 Formulaire réinitialisé');
+}
+
+// ========== CAMERA ==========
+var cameraStream = null;
+var cameraFacingMode = 'environment'; // rear camera par défaut
+var capturedDataUrl = null;
+
+function openCamera() {
+  capturedDataUrl = null;
+  document.getElementById('camera-modal').classList.add('open');
+  document.getElementById('camera-preview-wrap').style.display = '';
+  document.getElementById('camera-captured-wrap').style.display = 'none';
+  document.getElementById('camera-capture-btn').style.display = '';
+  document.getElementById('camera-save-btn').style.display = 'none';
+  document.getElementById('camera-retake-btn').style.display = 'none';
+  startCamera();
+}
+
+function startCamera() {
+  stopCamera();
+  var status = document.getElementById('camera-status');
+  status.textContent = 'Démarrage de la caméra…';
+  status.style.display = 'flex';
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    status.textContent = 'Caméra non disponible sur ce navigateur. Utilisez "Photo rapide" à la place.';
+    return;
+  }
+
+  navigator.mediaDevices.getUserMedia({
+    video: {
+      facingMode: cameraFacingMode,
+      width: { ideal: 1920 },
+      height: { ideal: 1080 }
+    }
+  }).then(function(stream) {
+    cameraStream = stream;
+    var video = document.getElementById('camera-video');
+    video.srcObject = stream;
+    video.onloadedmetadata = function() {
+      video.play();
+      status.style.display = 'none';
+    };
+  }).catch(function(err) {
+    var msg = 'Caméra inaccessible';
+    if (err.name === 'NotAllowedError') msg = 'Accès caméra refusé. Autorisez la caméra dans les paramètres.';
+    else if (err.name === 'NotFoundError') msg = 'Aucune caméra trouvée sur cet appareil.';
+    else if (err.name === 'NotReadableError') msg = 'Caméra déjà utilisée par une autre application.';
+    status.textContent = msg;
+    status.style.display = 'flex';
+  });
+}
+
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(function(t) { t.stop(); });
+    cameraStream = null;
+  }
+}
+
+function closeCamera() {
+  stopCamera();
+  document.getElementById('camera-modal').classList.remove('open');
+  capturedDataUrl = null;
+}
+
+function switchCamera() {
+  cameraFacingMode = cameraFacingMode === 'environment' ? 'user' : 'environment';
+  startCamera();
+}
+
+function capturePhoto() {
+  var video = document.getElementById('camera-video');
+  var canvas = document.getElementById('camera-canvas');
+  if (!video.videoWidth) {
+    showToast('error', '❌ La caméra n\'est pas prête');
+    return;
+  }
+  canvas.width  = video.videoWidth;
+  canvas.height = video.videoHeight;
+  var ctx = canvas.getContext('2d');
+  // Miroir si caméra frontale
+  if (cameraFacingMode === 'user') {
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+  }
+  ctx.drawImage(video, 0, 0);
+  capturedDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+
+  // Flash shutter
+  var wrap = document.getElementById('camera-preview-wrap');
+  var flash = document.createElement('div');
+  flash.className = 'shutter-flash';
+  wrap.appendChild(flash);
+  setTimeout(function() { if (flash.parentNode) flash.parentNode.removeChild(flash); }, 300);
+
+  // Afficher aperçu
+  document.getElementById('camera-captured-img').src = capturedDataUrl;
+  document.getElementById('camera-preview-wrap').style.display = 'none';
+  document.getElementById('camera-captured-wrap').style.display = '';
+  document.getElementById('camera-capture-btn').style.display = 'none';
+  document.getElementById('camera-save-btn').style.display = '';
+  document.getElementById('camera-retake-btn').style.display = '';
+}
+
+function retakePhoto() {
+  capturedDataUrl = null;
+  document.getElementById('camera-preview-wrap').style.display = '';
+  document.getElementById('camera-captured-wrap').style.display = 'none';
+  document.getElementById('camera-capture-btn').style.display = '';
+  document.getElementById('camera-save-btn').style.display = 'none';
+  document.getElementById('camera-retake-btn').style.display = 'none';
+  // Redémarrer si le flux s'est arrêté
+  if (!cameraStream) startCamera();
+}
+
+function saveCapturedPhoto() {
+  if (!capturedDataUrl) return;
+  var now = new Date();
+  var name = 'Photo_' + now.getFullYear() + '-' +
+    String(now.getMonth()+1).padStart(2,'0') + '-' +
+    String(now.getDate()).padStart(2,'0') + '_' +
+    String(now.getHours()).padStart(2,'0') + 'h' +
+    String(now.getMinutes()).padStart(2,'0') + '.jpg';
+  uploadedImages.push({ name: name, dataUrl: capturedDataUrl });
+  renderImgGrid();
+  updatePreview();
+  closeCamera();
+  showToast('success', '📷 Photo ajoutée — ' + name);
+}
+
+// Fermer modal caméra sur click overlay
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('camera-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeCamera();
+  });
+});
+
+// ========== DATA EDITOR ==========
+// Copie de travail modifiable pendant le modal
+let editData = null;
+
+function openDataEditor() {
+  // Cloner DATA pour édition sans affecter l'actuel
+  editData = {
+    magasins: DATA.magasins.slice(),
+    categories: {}
+  };
+  for (var cat in DATA.categories) {
+    editData.categories[cat] = DATA.categories[cat].slice();
+  }
+  renderModalMagasins();
+  renderModalCategories();
+  renderModalSousCategories();
+  renderModalColonneG();
+  document.getElementById('data-modal').classList.add('open');
+}
+
+function closeDataEditor() {
+  document.getElementById('data-modal').classList.remove('open');
+  editData = null;
+}
+
+function saveDataEditor() {
+  // Lire magasins
+  var magasins = [];
+  document.querySelectorAll('#list-magasins .data-item input').forEach(function(inp) {
+    var v = inp.value.trim(); if (v) magasins.push(v);
+  });
+
+  // Lire catégories + sous-catégories
+  var categories = {};
+  document.querySelectorAll('#list-categories .cat-block').forEach(function(block) {
+    var nameInp = block.querySelector('.cat-name-input');
+    var catName = nameInp ? nameInp.value.trim() : '';
+    if (!catName) return;
+    var scs = [];
+    block.querySelectorAll('.cat-body .data-item input').forEach(function(inp) {
+      var v = inp.value.trim(); if (v) scs.push(v);
+    });
+    categories[catName] = scs;
+  });
+
+  // Lire images colonne G
+  var newImages = [];
+  document.querySelectorAll('#list-colonneG .g-img-card').forEach(function(card, idx) {
+    var labelInput = card.querySelector('.g-img-card-footer input');
+    var img = card.querySelector('img');
+    if (img && img.src && img.src.length > 10) {
+      newImages.push({
+        id:     'g' + (8 + idx),
+        cell:   'G' + (8 + idx),
+        label:  labelInput ? (labelInput.value.trim() || ('Piece G' + (8 + idx))) : ('Piece G' + (8 + idx)),
+        dataUrl: img.src
+      });
+    }
+  });
+
+  // Appliquer à DATA en mémoire
+  DATA.magasins   = magasins;
+  DATA.categories = categories;
+  DATA_IMAGES.length = 0;
+  newImages.forEach(function(img) { DATA_IMAGES.push(img); });
+
+  // Reconstruire l'interface
+  rebuildSelects();
+  renderDataImageGallery();
+  closeDataEditor();
+
+  // Sauvegarder et proposer l'export
+  _persistData();
+}
+
+function _persistData() {
+  var payload = JSON.stringify({ magasins: DATA.magasins, categories: DATA.categories, images: DATA_IMAGES });
+
+  // Méthode 1 : localStorage (fonctionne sur desktop et navigateurs modernes)
+  var lsOk = false;
+  try { localStorage.setItem('ctb_v2', payload); lsOk = true; } catch(e) {}
+
+  // Méthode 2 : Exporter un nouveau fichier HTML avec données intégrées
+  _exportHtmlFile(payload, lsOk);
+}
+
+function _loadSavedData() {
+  // Priorité 1 : données intégrées dans le HTML (export précédent)
+  var embedded = document.getElementById('ctb-saved-data');
+  if (embedded && embedded.textContent.trim()) {
+    try {
+      var d = JSON.parse(embedded.textContent.trim());
+      if (d.magasins && d.magasins.length)                      DATA.magasins   = d.magasins;
+      if (d.categories && Object.keys(d.categories).length)     DATA.categories = d.categories;
+      if (d.images && d.images.length) { DATA_IMAGES.length = 0; d.images.forEach(function(img) { DATA_IMAGES.push(img); }); }
+      rebuildSelects();
+      return;
+    } catch(e) {}
+  }
+  // Priorité 2 : localStorage
+  try {
+    var saved = localStorage.getItem('ctb_v2');
+    if (saved) {
+      var d = JSON.parse(saved);
+      if (d.magasins && d.magasins.length)                      DATA.magasins   = d.magasins;
+      if (d.categories && Object.keys(d.categories).length)     DATA.categories = d.categories;
+      if (d.images && d.images.length) { DATA_IMAGES.length = 0; d.images.forEach(function(img) { DATA_IMAGES.push(img); }); }
+      rebuildSelects();
+    }
+  } catch(e) {}
+}
+
+function _exportHtmlFile(payload, lsOk) {
+  try {
+    var html = document.documentElement.outerHTML;
+
+    // Injecter les données dans la balise dédiée
+    var scriptTag = '<script id="ctb-saved-data" type="application/json">' + payload + '<\/script>';
+    html = html.replace('<!-- CTB_SAVED_DATA -->', scriptTag);
+    // Fallback : remplacer une éventuelle balise déjà présente
+    html = html.replace(/<script id="ctb-saved-data"[^>]*>[\s\S]*?<\/script>/, scriptTag);
+
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a    = document.createElement('a');
+    a.href = url;
+    a.download = 'controle_technique_batiment.html';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() {
+      URL.revokeObjectURL(url);
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }, 1000);
+
+    showToast('success', lsOk
+      ? '✅ Sauvegardé ! Nouveau fichier téléchargé.'
+      : '\u2705 Nouveau fichier telecharge \u2014 remplacez l\'ancien.');
+  } catch(e) {
+    // Sur iOS/iPad : Blob URL peut échouer — afficher modale de secours
+    _showSaveModal(payload, lsOk);
+  }
+}
+
+function _showSaveModal(payload, lsOk) {
+  var existing = document.getElementById('ctb-save-modal');
+  if (existing) existing.remove();
+
+  var overlay = document.createElement('div');
+  overlay.id = 'ctb-save-modal';
+  overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;';
+
+  var box = document.createElement('div');
+  box.style.cssText = 'background:#162018;border:1px solid #3ecf70;border-radius:14px;padding:24px;max-width:420px;width:100%;';
+
+  var title = document.createElement('div');
+  title.style.cssText = 'font-size:16px;font-weight:700;color:#f0f4f1;margin-bottom:10px;';
+  title.textContent = '\uD83D\uDCBE Donnees sauvegardees';
+
+  var status = document.createElement('div');
+  status.style.cssText = 'font-size:11px;margin-bottom:10px;color:' + (lsOk ? '#3ecf70' : '#ff7070') + ';';
+  status.textContent = lsOk
+    ? '\u2705 Donnees sauvegardees dans ce navigateur (localStorage).'
+    : '\u26A0 Stockage local non disponible sur cet appareil.';
+
+  var info = document.createElement('div');
+  info.style.cssText = 'font-size:12px;color:#8aab92;margin-bottom:16px;line-height:1.5;';
+  info.textContent = lsOk
+    ? 'Sur iPad/iPhone : donnees sauvegardees, restaurees a la prochaine ouverture dans Safari.'
+    : 'Sur iPad/iPhone : telechargement automatique limite. Les donnees restent actives pour cette session.';
+
+  var closeBtn = document.createElement('button');
+  closeBtn.textContent = 'Fermer';
+  closeBtn.style.cssText = 'width:100%;background:#3ecf70;border:none;border-radius:8px;color:#0a2e15;font-size:14px;font-weight:700;padding:13px;cursor:pointer;';
+  closeBtn.onclick = function() { overlay.remove(); };
+
+  box.appendChild(title);
+  box.appendChild(status);
+  box.appendChild(info);
+  box.appendChild(closeBtn);
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+  overlay.onclick = function(e) { if (e.target === overlay) overlay.remove(); };
+}
+
+function exportAppWithData() {
+  var payload = JSON.stringify({ magasins: DATA.magasins, categories: DATA.categories, images: DATA_IMAGES });
+  _exportHtmlFile(payload, false);
+}
+
+
+function rebuildSelects() {
+  // Magasins
+  var selMag = document.getElementById('magasin');
+  var curMag = selMag.value;
+  selMag.innerHTML = '<option value="">— Sélectionner —</option>';
+  DATA.magasins.forEach(function(m) {
+    var opt = document.createElement('option');
+    opt.value = m; opt.textContent = m;
+    if (m === curMag) opt.selected = true;
+    selMag.appendChild(opt);
+  });
+
+  // Catégories
+  var selCat = document.getElementById('categorie');
+  var curCat = selCat.value;
+  selCat.innerHTML = '<option value="">— Sélectionner —</option>';
+  Object.keys(DATA.categories).forEach(function(cat) {
+    var opt = document.createElement('option');
+    opt.value = cat; opt.textContent = cat;
+    if (cat === curCat) opt.selected = true;
+    selCat.appendChild(opt);
+  });
+
+  // Remettre les sous-catégories si la catégorie existe encore
+  updateSousCategorie();
+  updatePreview();
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.modal-tab').forEach(function(t){ t.classList.remove('active'); });
+  btn.classList.add('active');
+  document.getElementById('tab-magasins').style.display       = name === 'magasins'       ? '' : 'none';
+  document.getElementById('tab-categories').style.display     = name === 'categories'     ? '' : 'none';
+  document.getElementById('tab-souscategories').style.display = name === 'souscategories' ? '' : 'none';
+  document.getElementById('tab-colonneG').style.display       = name === 'colonneG'       ? '' : 'none';
+  // Rafraîchir l'onglet sous-catégories à la volée depuis le DOM catégories
+  if (name === 'souscategories') renderModalSousCategories();
+}
+
+// ── Magasins ────────────────────────────────────────
+function renderModalMagasins() {
+  var list = document.getElementById('list-magasins');
+  list.innerHTML = '';
+  editData.magasins.forEach(function(m, i) {
+    list.appendChild(makeDataItem(m, function(el, idx) {
+      return function() {
+        var newList = [];
+        el.closest('.data-list').querySelectorAll('.data-item input').forEach(function(inp, j) {
+          if (j !== idx) newList.push(inp.value.trim());
+        });
+        editData.magasins = newList;
+        renderModalMagasins();
+      };
+    }(list, i)));
+  });
+}
+
+function addMagasin() {
+  // Lire les valeurs actuelles d'abord
+  var inputs = document.querySelectorAll('#list-magasins .data-item input');
+  editData.magasins = [];
+  inputs.forEach(function(inp){ var v=inp.value.trim(); if(v) editData.magasins.push(v); });
+  editData.magasins.push('Nouveau magasin');
+  renderModalMagasins();
+  // Focus sur le dernier
+  var allInputs = document.querySelectorAll('#list-magasins .data-item input');
+  if (allInputs.length) { allInputs[allInputs.length-1].focus(); allInputs[allInputs.length-1].select(); }
+}
+
+// ── Catégories ────────────────────────────────────────
+function renderModalCategories() {
+  var container = document.getElementById('list-categories');
+  container.innerHTML = '';
+  Object.keys(editData.categories).forEach(function(cat) {
+    container.appendChild(makeCatBlock(cat, editData.categories[cat]));
+  });
+}
+
+function makeCatBlock(catName, subcats) {
+  var block = document.createElement('div');
+  block.className = 'cat-block';
+
+  var header = document.createElement('div');
+  header.className = 'cat-header';
+
+  var drag = document.createElement('span');
+  drag.className = 'data-item-drag'; drag.textContent = '⠿';
+
+  var nameInput = document.createElement('input');
+  nameInput.className = 'cat-name-input'; nameInput.value = catName;
+  nameInput.placeholder = 'Nom de la catégorie';
+
+  var toggleBtn = document.createElement('button');
+  toggleBtn.className = 'cat-toggle'; toggleBtn.textContent = '▾ sous-cat.';
+  toggleBtn.onclick = function(e) {
+    e.stopPropagation();
+    var body = block.querySelector('.cat-body');
+    body.classList.toggle('open');
+    toggleBtn.textContent = body.classList.contains('open') ? '▴ réduire' : '▾ sous-cat.';
+  };
+
+  var delBtn = document.createElement('button');
+  delBtn.className = 'cat-del'; delBtn.textContent = '✕';
+  delBtn.title = 'Supprimer cette catégorie';
+  delBtn.onclick = function() {
+    if (confirm('Supprimer la catégorie "' + nameInput.value + '" et toutes ses sous-catégories ?')) {
+      block.remove();
+    }
+  };
+
+  header.appendChild(drag);
+  header.appendChild(nameInput);
+  header.appendChild(toggleBtn);
+  header.appendChild(delBtn);
+
+  // Body avec sous-catégories inline
+  var body = document.createElement('div');
+  body.className = 'cat-body';
+  var scList = document.createElement('div');
+  scList.className = 'data-list';
+  subcats.forEach(function(sc) {
+    scList.appendChild(makeDataItem(sc, null));
+  });
+  var addScBtn = document.createElement('button');
+  addScBtn.className = 'btn-add-item';
+  addScBtn.innerHTML = '＋ Ajouter une sous-catégorie';
+  addScBtn.onclick = function() {
+    var item = makeDataItem('Nouvelle sous-catégorie', null);
+    scList.appendChild(item);
+    var inp = item.querySelector('input');
+    inp.focus(); inp.select();
+  };
+  body.appendChild(scList);
+  body.appendChild(addScBtn);
+
+  block.appendChild(header);
+  block.appendChild(body);
+  return block;
+}
+
+function addCategorie() {
+  var container = document.getElementById('list-categories');
+  var block = makeCatBlock('Nouvelle catégorie', []);
+  block.querySelector('.cat-body').classList.add('open');
+  block.querySelector('.cat-toggle').textContent = '▴ réduire';
+  container.appendChild(block);
+  var inp = block.querySelector('.cat-name-input');
+  inp.focus(); inp.select();
+}
+
+// ── Sous-catégories (aperçu synchronisé depuis #list-categories) ──────
+function renderModalSousCategories() {
+  var container = document.getElementById('list-souscategories');
+  if (!container) return;
+  container.innerHTML = '';
+
+  // Lire les blocs de catégories déjà dans le DOM de l'onglet Catégories
+  var catBlocks = document.querySelectorAll('#list-categories .cat-block');
+
+  if (catBlocks.length === 0) {
+    container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px 0;">Aucune catégorie. Ajoutez-en dans l\'onglet Catégories.</div>';
+    return;
+  }
+
+  catBlocks.forEach(function(block) {
+    var nameInp = block.querySelector('.cat-name-input');
+    var catName = nameInp ? nameInp.value.trim() : '';
+    if (!catName) return;
+
+    // Label catégorie
+    var label = document.createElement('div');
+    label.className = 'data-section-label';
+    label.style.marginTop = '14px';
+    label.textContent = catName;
+    container.appendChild(label);
+
+    // Liste des sous-catégories de ce bloc
+    var scItems = block.querySelectorAll('.cat-body .data-item input');
+    var list = document.createElement('div');
+    list.className = 'data-list';
+
+    if (scItems.length === 0) {
+      var empty = document.createElement('div');
+      empty.style.cssText = 'font-size:11px;color:var(--muted);padding:4px 0;';
+      empty.textContent = 'Aucune sous-catégorie';
+      list.appendChild(empty);
+    } else {
+      scItems.forEach(function(inp) {
+        var item = document.createElement('div');
+        item.className = 'data-item';
+        item.style.cursor = 'default';
+        var span = document.createElement('span');
+        span.style.cssText = 'flex:1;font-size:13px;color:var(--text);padding:2px 0;';
+        span.textContent = inp.value || '';
+        item.appendChild(span);
+        list.appendChild(item);
+      });
+    }
+    container.appendChild(list);
+  });
+}
+
+// ── Colonne G ────────────────────────────────────────
+function renderModalColonneG() {
+  var grid = document.getElementById('list-colonneG');
+  if (!grid) return;
+  grid.innerHTML = '';
+  DATA_IMAGES.forEach(function(item, idx) {
+    grid.appendChild(makeGImgCard(item, idx));
+  });
+}
+
+function makeGImgCard(item, idx) {
+  var card = document.createElement('div');
+  card.className = 'g-img-card';
+
+  var cellBadge = document.createElement('div');
+  cellBadge.className = 'g-img-card-cell';
+  cellBadge.textContent = item.cell || ('G' + (8 + idx));
+
+  var img = document.createElement('img');
+  img.src = item.dataUrl;
+  img.alt = item.label;
+
+  var footer = document.createElement('div');
+  footer.className = 'g-img-card-footer';
+
+  var labelInp = document.createElement('input');
+  labelInp.type = 'text';
+  labelInp.value = item.label || '';
+  labelInp.placeholder = 'Libellé image…';
+
+  var delBtn = document.createElement('button');
+  delBtn.className = 'g-img-card-del';
+  delBtn.textContent = '✕';
+  delBtn.title = 'Supprimer cette image';
+  delBtn.onclick = function() {
+    if (confirm('Supprimer cette image de la colonne G ?')) {
+      card.remove();
+      // Renuméroter les badges
+      var cards = document.querySelectorAll('#list-colonneG .g-img-card');
+      cards.forEach(function(c, i) {
+        var b = c.querySelector('.g-img-card-cell');
+        if (b) b.textContent = 'G' + (8 + i);
+      });
+    }
+  };
+
+  footer.appendChild(labelInp);
+  footer.appendChild(delBtn);
+  card.appendChild(cellBadge);
+  card.appendChild(img);
+  card.appendChild(footer);
+  return card;
+}
+
+function addColonneGImages(e) {
+  var files = e.target.files;
+  if (!files || !files.length) return;
+  var grid = document.getElementById('list-colonneG');
+  var currentCount = grid.querySelectorAll('.g-img-card').length;
+  var processed = 0;
+
+  Array.from(files).forEach(function(file, fi) {
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var idx = currentCount + fi;
+      var item = {
+        id: 'g' + (8 + idx),
+        cell: 'G' + (8 + idx),
+        label: file.name.replace(/\.[^.]+$/, ''),
+        dataUrl: ev.target.result
+      };
+      grid.appendChild(makeGImgCard(item, idx));
+      processed++;
+      // Renuméroter tous après insertion
+      if (processed === files.length) {
+        var cards = grid.querySelectorAll('.g-img-card');
+        cards.forEach(function(c, i) {
+          var b = c.querySelector('.g-img-card-cell');
+          if (b) b.textContent = 'G' + (8 + i);
+        });
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value = '';
+}
+
+
+function makeDataItem(value, onDelete) {
+  var item = document.createElement('div');
+  item.className = 'data-item';
+
+  var drag = document.createElement('span');
+  drag.className = 'data-item-drag'; drag.textContent = '⠿';
+
+  var inp = document.createElement('input');
+  inp.type = 'text'; inp.value = value; inp.placeholder = 'Valeur…';
+
+  var del = document.createElement('button');
+  del.className = 'data-item-del'; del.textContent = '✕';
+  del.onclick = onDelete ? onDelete() : function() { item.remove(); };
+
+  item.appendChild(drag);
+  item.appendChild(inp);
+  item.appendChild(del);
+  return item;
+}
+
+// ========== TOAST ==========
+function showToast(type, message) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span class="toast-icon">${type === 'success' ? '✓' : '✕'}</span> ${message}`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.transition = 'all 0.3s';
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(40px)';
+    setTimeout(() => toast.remove(), 300);
+  }, 4000);
+}
+</script>
+</body>
+</html>
